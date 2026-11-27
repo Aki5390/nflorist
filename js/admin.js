@@ -20,12 +20,33 @@ import {
   generateBouquetId
 } from './store.js';
 
+import {
+  translateFieldsToEnMs,
+  translateSingleText,
+  getGeminiApiKey,
+  saveGeminiApiKey
+} from './translator.js';
+
+import { getCategoryDisplayLabel } from './i18n.js';
+
+const TR_FIELDS = ['name', 'priceNote', 'category', 'badge', 'flowers', 'description'];
+
 const state = {
   ghConfig: null,
   catalog: null,
-  // Editor image queue: { type: 'existing' | 'new', src, base64?, sizeKB? }
   editorImages: [],
-  removedImages: []
+  removedImages: [],
+  // Live trilingual translation buffer for the bouquet editor
+  editorLang: 'en',
+  editorI18n: { en: {}, ms: {} },
+  editorManual: { en: {}, ms: {} },
+  translateSeq: 0,
+  // Shop settings trilingual buffer
+  shopLang: 'en',
+  shopI18n: {
+    en: { subtitle: '', announcement: '', locationNote: '', categoryMap: {} },
+    ms: { subtitle: '', announcement: '', locationNote: '', categoryMap: {} }
+  }
 };
 
 const els = {
@@ -50,7 +71,13 @@ const els = {
   shopThreadsUrl: document.getElementById('shopThreadsUrl'),
   shopWhatsapp: document.getElementById('shopWhatsapp'),
   shopCategories: document.getElementById('shopCategories'),
-  // GitHub form
+  aiTranslateShopBtn: document.getElementById('aiTranslateShopBtn'),
+  shopLangTabs: document.getElementById('shopLangTabs'),
+  shopTransSubtitle: document.getElementById('shopTransSubtitle'),
+  shopTransAnnouncement: document.getElementById('shopTransAnnouncement'),
+  shopTransLocation: document.getElementById('shopTransLocation'),
+  shopCatTranslateList: document.getElementById('shopCatTranslateList'),
+  // GitHub & AI form
   ghConfigForm: document.getElementById('ghConfigForm'),
   ghOwner: document.getElementById('ghOwner'),
   ghRepo: document.getElementById('ghRepo'),
@@ -62,6 +89,8 @@ const els = {
   magicLinkCard: document.getElementById('magicLinkCard'),
   genMagicLinkBtn: document.getElementById('genMagicLinkBtn'),
   magicLinkBox: document.getElementById('magicLinkBox'),
+  aiKeyForm: document.getElementById('aiKeyForm'),
+  geminiKeyInput: document.getElementById('geminiKeyInput'),
   exportJsonBtn: document.getElementById('exportJsonBtn'),
   importJsonInput: document.getElementById('importJsonInput'),
   clearLocalBtn: document.getElementById('clearLocalBtn'),
@@ -86,6 +115,24 @@ const els = {
   bqFlowers: document.getElementById('bqFlowers'),
   bqDesc: document.getElementById('bqDesc'),
   bqSoldOut: document.getElementById('bqSoldOut'),
+  // Bouquet AI translation preview UI
+  aiStatusPill: document.getElementById('aiStatusPill'),
+  aiRetranslateBtn: document.getElementById('aiRetranslateBtn'),
+  bqLangTabs: document.getElementById('bqLangTabs'),
+  aiPreviewCardLabel: document.getElementById('aiPreviewCardLabel'),
+  aiPreviewName: document.getElementById('aiPreviewName'),
+  aiPreviewPrice: document.getElementById('aiPreviewPrice'),
+  aiPreviewMeta: document.getElementById('aiPreviewMeta'),
+  aiPreviewFlowers: document.getElementById('aiPreviewFlowers'),
+  aiPreviewDesc: document.getElementById('aiPreviewDesc'),
+  trInputs: {
+    name: document.getElementById('trName'),
+    priceNote: document.getElementById('trPriceNote'),
+    category: document.getElementById('trCategory'),
+    badge: document.getElementById('trBadge'),
+    flowers: document.getElementById('trFlowers'),
+    description: document.getElementById('trDesc')
+  },
   // Busy & toast
   busyOverlay: document.getElementById('busyOverlay'),
   busyMessage: document.getElementById('busyMessage'),
@@ -125,14 +172,14 @@ function renderSyncStatus() {
   if (state.ghConfig) {
     els.syncStatusCard.className = 'sync-status-card connected';
     els.syncTitle.innerHTML = `<span class="sync-dot green"></span>已连接 GitHub 云端（${escapeHtml(state.ghConfig.owner)}/${escapeHtml(state.ghConfig.repo)}）`;
-    els.syncSub.textContent = '你在手机上保存的每一次上传、改价和删除，都会自动发布到公开网站（约 30–60 秒生效）。';
+    els.syncSub.textContent = '你在手机上保存的每一次上传、改价和多语言翻译，都会自动发布到公开网站（约 30–60 秒生效）。';
     els.quickGoSyncBtn.textContent = '云端设置';
     els.disconnectGhBtn.style.display = 'inline-flex';
     els.magicLinkCard.style.display = 'block';
   } else {
     els.syncStatusCard.className = 'sync-status-card local';
     els.syncTitle.innerHTML = `<span class="sync-dot amber"></span>本地预览模式（尚未连接 GitHub 云端）`;
-    els.syncSub.textContent = '现在就可以测试上传照片与改价（仅当前浏览器可见）；在「云端同步」绑定 GitHub 后即可同步给所有顾客。';
+    els.syncSub.textContent = '现在就可以测试上传照片、改价与 AI 翻译（仅当前浏览器可见）；在「云端同步」绑定 GitHub 后即可同步给所有顾客。';
     els.quickGoSyncBtn.textContent = '去绑定云端';
     els.disconnectGhBtn.style.display = 'none';
     els.magicLinkCard.style.display = 'none';
@@ -146,7 +193,6 @@ async function persistCatalog(commitMsg = '🌷 Update nflorist_ catalog') {
     try {
       const saved = await saveGitHubCatalog(state.ghConfig, state.catalog, commitMsg);
       state.catalog = saved;
-      // Clear local draft so guest page loads live static once deployed
       await clearLocalCatalog();
       showToast('发布成功！约 30–60 秒后所有顾客可见 ✨');
     } finally {
@@ -171,7 +217,7 @@ function renderBouquetList() {
       <div class="empty-state">
         <div class="emoji">🌸</div>
         <p style="margin:0 0 8px;font-weight:700;">还没有上传任何花束</p>
-        <p style="margin:0;font-size:0.86rem;">点击右下角「＋ 上传花束」，拍照或从手机相册挑一张试试吧！</p>
+        <p style="margin:0;font-size:0.86rem;">点击右下角「＋ 上传花束」，拍照并填写中文信息，系统会自动翻译成英文和马来文！</p>
       </div>
     `;
     return;
@@ -184,6 +230,13 @@ function renderBouquetList() {
       const origHtml = b.originalPrice
         ? `<span class="price-original">${escapeHtml(formatPrice(b.originalPrice, currency))}</span>`
         : '';
+      const hasEn = Boolean(b.i18n?.en?.name);
+      const hasMs = Boolean(b.i18n?.ms?.name);
+      const langBadge = hasEn && hasMs
+        ? '<span class="mini-tag" style="background:var(--accent-sage-soft);color:var(--accent-sage);">🌐 中/英/马</span>'
+        : hasEn || hasMs
+          ? '<span class="mini-tag">🌐 含翻译</span>'
+          : '';
 
       return `
         <div class="admin-item-card" data-id="${escapeAttr(b.id)}">
@@ -193,11 +246,13 @@ function renderBouquetList() {
           <div class="admin-item-meta">
             <h3>${escapeHtml(b.name)}</h3>
             <div class="admin-item-price">${escapeHtml(formatPrice(b.price, currency))} ${origHtml}</div>
-            ${b.priceNote ? `<div style="font-size:0.78rem;color:var(--ink-muted);">${escapeHtml(b.priceNote)}</div>` : ''}
+            ${b.i18n?.en?.name ? `<div style="font-size:0.76rem;color:var(--ink-muted);">EN: ${escapeHtml(b.i18n.en.name)}</div>` : ''}
+            ${b.i18n?.ms?.name ? `<div style="font-size:0.76rem;color:var(--ink-muted);">BM: ${escapeHtml(b.i18n.ms.name)}</div>` : ''}
             <div class="admin-item-tags">
               ${b.category ? `<span class="mini-tag">${escapeHtml(b.category)}</span>` : ''}
               ${b.badge ? `<span class="mini-tag hot">${escapeHtml(b.badge)}</span>` : ''}
               ${b.soldOut ? `<span class="mini-tag sold">已售罄</span>` : ''}
+              ${langBadge}
               ${Array.isArray(b.images) && b.images.length > 1 ? `<span class="mini-tag">📷 ${b.images.length} 张</span>` : ''}
             </div>
           </div>
@@ -237,10 +292,10 @@ async function handleItemAction(id, act) {
       await persistCatalog(`🌸 Toggle soldOut: ${list[idx].name}`);
     } else if (act === 'up' && idx > 0) {
       [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
-      await persistCatalog(`🌸 Reorder bouquets`);
+      await persistCatalog('🌸 Reorder bouquets');
     } else if (act === 'down' && idx < list.length - 1) {
       [list[idx], list[idx + 1]] = [list[idx + 1], list[idx]];
-      await persistCatalog(`🌸 Reorder bouquets`);
+      await persistCatalog('🌸 Reorder bouquets');
     } else if (act === 'delete') {
       const target = list[idx];
       if (!confirm(`确定要删除「${target.name}」吗？`)) return;
@@ -259,6 +314,173 @@ async function handleItemAction(id, act) {
   }
 }
 
+/* ---------------- Bouquet Live AI Translation Preview & Manual Edit ---------------- */
+
+function getChineseBouquetFields() {
+  return {
+    name: els.bqName.value.trim(),
+    priceNote: els.bqPriceNote.value.trim(),
+    category: els.bqCategory.value.trim(),
+    badge: els.bqBadge.value.trim(),
+    flowers: els.bqFlowers.value.trim(),
+    description: els.bqDesc.value.trim()
+  };
+}
+
+function setAiStatus(text, isTranslating = false) {
+  els.aiStatusPill.textContent = text;
+  els.aiStatusPill.classList.toggle('translating', isTranslating);
+}
+
+function renderEditorTranslationPanel() {
+  const lang = state.editorLang;
+  const langName = lang === 'en' ? '英文' : '马来文';
+  const buf = state.editorI18n[lang] || {};
+  const manual = state.editorManual[lang] || {};
+
+  // Update tab states and field labels
+  els.bqLangTabs.querySelectorAll('.ai-lang-tab').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+  document.querySelectorAll('.bq-lang-name').forEach((sp) => {
+    sp.textContent = langName;
+  });
+  els.aiPreviewCardLabel.textContent = lang === 'en' ? '🇬🇧 顾客端英文展示预览' : '🇲🇾 顾客端马来文展示预览';
+
+  // Populate editable translated inputs
+  for (const field of TR_FIELDS) {
+    const input = els.trInputs[field];
+    if (input && document.activeElement !== input) {
+      input.value = buf[field] || '';
+    }
+    const badgeEl = document.getElementById(`manual-${field}`);
+    if (badgeEl) {
+      badgeEl.style.display = manual[field] ? 'inline-block' : 'none';
+    }
+  }
+
+  // Update mini live customer preview card
+  const currency = state.catalog?.shop?.currency || 'RM';
+  const priceVal = els.bqPrice.value.trim();
+  els.aiPreviewName.textContent = buf.name || els.bqName.value.trim() || (lang === 'en' ? 'Bouquet title preview...' : 'Pratonton nama jambangan...');
+  els.aiPreviewPrice.textContent = priceVal ? formatPrice(priceVal, currency) : '';
+
+  const tags = [];
+  if (buf.category) tags.push(`<span class="mini-tag">${escapeHtml(buf.category)}</span>`);
+  if (buf.badge) tags.push(`<span class="mini-tag hot">${escapeHtml(buf.badge)}</span>`);
+  if (buf.priceNote) tags.push(`<span class="mini-tag">${escapeHtml(buf.priceNote)}</span>`);
+  els.aiPreviewMeta.innerHTML = tags.join('');
+
+  if (buf.flowers) {
+    const lbl = lang === 'en' ? 'Flowers: ' : 'Bunga: ';
+    els.aiPreviewFlowers.textContent = `${lbl}${buf.flowers}`;
+    els.aiPreviewFlowers.style.display = 'block';
+  } else {
+    els.aiPreviewFlowers.style.display = 'none';
+  }
+
+  if (buf.description) {
+    els.aiPreviewDesc.textContent = buf.description;
+    els.aiPreviewDesc.style.display = 'block';
+  } else {
+    els.aiPreviewDesc.style.display = 'none';
+  }
+}
+
+let autoTranslateTimer = null;
+function scheduleAutoTranslate() {
+  clearTimeout(autoTranslateTimer);
+  setAiStatus('准备 AI 翻译...', true);
+  autoTranslateTimer = setTimeout(() => {
+    runBouquetAutoTranslate(false);
+  }, 650);
+}
+
+async function runBouquetAutoTranslate(forceOverwrite = false) {
+  const zh = getChineseBouquetFields();
+  const hasAny = Object.values(zh).some(Boolean);
+
+  if (!hasAny) {
+    for (const lang of ['en', 'ms']) {
+      for (const f of TR_FIELDS) {
+        if (forceOverwrite || !state.editorManual[lang][f]) {
+          state.editorI18n[lang][f] = '';
+        }
+      }
+    }
+    setAiStatus('输入中文自动翻译', false);
+    renderEditorTranslationPanel();
+    return;
+  }
+
+  if (forceOverwrite) {
+    state.editorManual = { en: {}, ms: {} };
+  }
+
+  const seq = ++state.translateSeq;
+  setAiStatus('✨ AI 正在翻译英/马...', true);
+
+  try {
+    const result = await translateFieldsToEnMs(zh);
+    if (seq !== state.translateSeq) return; // Stale request
+
+    const shop = state.catalog?.shop || {};
+    for (const lang of ['en', 'ms']) {
+      for (const f of TR_FIELDS) {
+        if (!forceOverwrite && state.editorManual[lang][f]) continue;
+        if (!zh[f]) {
+          state.editorI18n[lang][f] = '';
+        } else if (f === 'category') {
+          // Prefer shop's configured category translation if available
+          const shopMapped = getCategoryDisplayLabel(zh.category, shop, lang);
+          state.editorI18n[lang][f] = shopMapped !== zh.category ? shopMapped : result[lang][f];
+        } else {
+          state.editorI18n[lang][f] = result[lang][f] || '';
+        }
+      }
+    }
+
+    const engineTag = result.engine === 'gemini' ? '✨ Gemini AI 已翻译' : '✨ AI 已自动翻译';
+    setAiStatus(engineTag, false);
+    renderEditorTranslationPanel();
+  } catch (err) {
+    console.warn('Auto-translate error:', err);
+    if (seq === state.translateSeq) {
+      setAiStatus('可手动填写翻译', false);
+    }
+  }
+}
+
+// Switch between EN & BM preview tabs
+els.bqLangTabs.querySelectorAll('.ai-lang-tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.editorLang = btn.dataset.lang;
+    renderEditorTranslationPanel();
+  });
+});
+
+// Manual override listener on each translated input
+for (const field of TR_FIELDS) {
+  els.trInputs[field].addEventListener('input', (e) => {
+    const lang = state.editorLang;
+    state.editorI18n[lang][field] = e.target.value;
+    state.editorManual[lang][field] = true;
+    renderEditorTranslationPanel();
+  });
+}
+
+// Force re-translate button
+els.aiRetranslateBtn.addEventListener('click', async () => {
+  await runBouquetAutoTranslate(true);
+  showToast('已重新 AI 翻译英文与马来文，你可以继续手动微调 ✨');
+});
+
+// Listen to Chinese inputs to trigger live AI translation
+[els.bqName, els.bqPriceNote, els.bqCategory, els.bqBadge, els.bqFlowers, els.bqDesc].forEach((input) => {
+  input.addEventListener('input', scheduleAutoTranslate);
+});
+els.bqPrice.addEventListener('input', renderEditorTranslationPanel);
+
 /* ---------------- Bouquet Add/Edit Modal ---------------- */
 
 function renderCategoryQuickChips() {
@@ -274,6 +496,7 @@ function renderCategoryQuickChips() {
     btn.addEventListener('click', () => {
       els.bqCategory.value = btn.dataset.cat;
       renderCategoryQuickChips();
+      scheduleAutoTranslate();
     });
   });
 }
@@ -308,6 +531,8 @@ function openEditor(bouquet = null) {
   const currency = state.catalog?.shop?.currency || 'RM';
   els.editorCurrencyLabel.textContent = currency;
   state.removedImages = [];
+  state.editorLang = 'en';
+  clearTimeout(autoTranslateTimer);
 
   if (bouquet) {
     els.editorTitle.textContent = '编辑花束';
@@ -322,12 +547,42 @@ function openEditor(bouquet = null) {
     els.bqDesc.value = bouquet.description || '';
     els.bqSoldOut.checked = Boolean(bouquet.soldOut);
     state.editorImages = (bouquet.images || []).map((src) => ({ type: 'existing', src }));
+
+    // Load saved EN/MS translations; mark existing non-empty fields as protected until edited/retranslated
+    state.editorI18n = {
+      en: { ...(bouquet.i18n?.en || {}) },
+      ms: { ...(bouquet.i18n?.ms || {}) }
+    };
+    state.editorManual = { en: {}, ms: {} };
+    for (const lang of ['en', 'ms']) {
+      for (const f of TR_FIELDS) {
+        if (state.editorI18n[lang][f]) {
+          state.editorManual[lang][f] = true;
+        }
+      }
+    }
+
+    const missingTranslation = !state.editorI18n.en.name || !state.editorI18n.ms.name;
+    if (missingTranslation && bouquet.name) {
+      renderEditorTranslationPanel();
+      runBouquetAutoTranslate(false);
+    } else {
+      setAiStatus('已加载英/马翻译（可直接修改）', false);
+      renderEditorTranslationPanel();
+    }
   } else {
     els.editorTitle.textContent = '上传新花束';
     els.bouquetForm.reset();
     els.bqId.value = '';
     els.bqCategory.value = (state.catalog?.shop?.categories || [])[0] || '';
     state.editorImages = [];
+    state.editorI18n = { en: {}, ms: {} };
+    state.editorManual = { en: {}, ms: {} };
+    setAiStatus('输入中文自动翻译', false);
+    renderEditorTranslationPanel();
+    if (els.bqCategory.value) {
+      scheduleAutoTranslate();
+    }
   }
 
   renderCategoryQuickChips();
@@ -337,6 +592,7 @@ function openEditor(bouquet = null) {
 }
 
 function closeEditor() {
+  clearTimeout(autoTranslateTimer);
   els.editorModal.classList.remove('open');
   document.body.style.overflow = '';
 }
@@ -352,6 +608,7 @@ els.editorModal.addEventListener('click', (e) => {
 els.badgeQuickChips.querySelectorAll('.quick-chip').forEach((btn) => {
   btn.addEventListener('click', () => {
     els.bqBadge.value = btn.dataset.val;
+    scheduleAutoTranslate();
   });
 });
 
@@ -397,6 +654,18 @@ els.bouquetForm.addEventListener('submit', async (e) => {
     return;
   }
 
+  // Ensure translations exist if owner clicked Save before debounce fired
+  clearTimeout(autoTranslateTimer);
+  const zh = getChineseBouquetFields();
+  const needsFinalTranslate = TR_FIELDS.some(
+    (f) => zh[f] && (!state.editorI18n.en[f] || !state.editorI18n.ms[f])
+  );
+  if (needsFinalTranslate) {
+    setBusy(true, '正在补全英文与马来文 AI 翻译...');
+    await runBouquetAutoTranslate(false);
+    setBusy(false);
+  }
+
   const id = els.bqId.value || generateBouquetId();
   const origRaw = els.bqOrigPrice.value.trim();
   const originalPrice = origRaw ? Number(origRaw) : null;
@@ -424,6 +693,13 @@ els.bouquetForm.addEventListener('submit', async (e) => {
       }
     }
 
+    const cleanI18n = { en: {}, ms: {} };
+    for (const lang of ['en', 'ms']) {
+      for (const f of TR_FIELDS) {
+        cleanI18n[lang][f] = String(state.editorI18n[lang][f] || '').trim();
+      }
+    }
+
     const existingIdx = state.catalog.bouquets.findIndex((b) => b.id === id);
     const payload = {
       id,
@@ -438,13 +714,22 @@ els.bouquetForm.addEventListener('submit', async (e) => {
       flowers: els.bqFlowers.value.trim(),
       description: els.bqDesc.value.trim(),
       images: finalImages,
-      createdAt: existingIdx >= 0 ? state.catalog.bouquets[existingIdx].createdAt : new Date().toISOString()
+      createdAt: existingIdx >= 0 ? state.catalog.bouquets[existingIdx].createdAt : new Date().toISOString(),
+      i18n: cleanI18n
     };
 
-    // Add newly typed category into shop categories if not present
     if (category && state.catalog.shop && Array.isArray(state.catalog.shop.categories)) {
       if (!state.catalog.shop.categories.includes(category)) {
         state.catalog.shop.categories.push(category);
+      }
+      // Also store category translation in shop categoryMap if newly added
+      state.catalog.shop.i18n = state.catalog.shop.i18n || { en: { categoryMap: {} }, ms: { categoryMap: {} } };
+      for (const lang of ['en', 'ms']) {
+        state.catalog.shop.i18n[lang] = state.catalog.shop.i18n[lang] || {};
+        state.catalog.shop.i18n[lang].categoryMap = state.catalog.shop.i18n[lang].categoryMap || {};
+        if (cleanI18n[lang].category && !state.catalog.shop.i18n[lang].categoryMap[category]) {
+          state.catalog.shop.i18n[lang].categoryMap[category] = cleanI18n[lang].category;
+        }
       }
     }
 
@@ -456,7 +741,6 @@ els.bouquetForm.addEventListener('submit', async (e) => {
 
     await persistCatalog(existingIdx >= 0 ? `🌷 Edit bouquet: ${name}` : `🌸 Add bouquet: ${name}`);
 
-    // Clean up removed cloud photos in background
     if (state.ghConfig && state.removedImages.length > 0) {
       for (const oldPath of state.removedImages) {
         deleteGitHubFileSafe(state.ghConfig, oldPath);
@@ -473,7 +757,109 @@ els.bouquetForm.addEventListener('submit', async (e) => {
   }
 });
 
-/* ---------------- Shop Settings Form ---------------- */
+/* ---------------- Shop Settings & Trilingual Shop Translation ---------------- */
+
+function getShopCategoriesListFromInput() {
+  return els.shopCategories.value
+    .split(/[,，]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function renderShopTranslationPanel() {
+  const lang = state.shopLang;
+  const langName = lang === 'en' ? '英文' : '马来文';
+  const buf = state.shopI18n[lang];
+
+  els.shopLangTabs.querySelectorAll('.ai-lang-tab').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+  document.querySelectorAll('.shop-lang-name').forEach((sp) => {
+    sp.textContent = langName;
+  });
+
+  els.shopTransSubtitle.value = buf.subtitle || '';
+  els.shopTransAnnouncement.value = buf.announcement || '';
+  els.shopTransLocation.value = buf.locationNote || '';
+
+  const zhCats = getShopCategoriesListFromInput();
+  els.shopCatTranslateList.innerHTML = zhCats
+    .map((cat) => {
+      const val = buf.categoryMap?.[cat] || getCategoryDisplayLabel(cat, state.catalog?.shop, lang);
+      const displayVal = val === cat ? '' : val;
+      return `
+        <div class="cat-translate-row">
+          <div class="cat-translate-zh" title="${escapeAttr(cat)}">${escapeHtml(cat)}</div>
+          <input type="text" class="shop-cat-tr-input" data-cat="${escapeAttr(cat)}" value="${escapeAttr(buf.categoryMap?.[cat] ?? displayVal)}" placeholder="${langName}分类名" />
+        </div>
+      `;
+    })
+    .join('');
+
+  els.shopCatTranslateList.querySelectorAll('.shop-cat-tr-input').forEach((inp) => {
+    inp.addEventListener('input', (e) => {
+      state.shopI18n[lang].categoryMap = state.shopI18n[lang].categoryMap || {};
+      state.shopI18n[lang].categoryMap[inp.dataset.cat] = e.target.value;
+    });
+  });
+}
+
+els.shopLangTabs.querySelectorAll('.ai-lang-tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    state.shopLang = btn.dataset.lang;
+    renderShopTranslationPanel();
+  });
+});
+
+els.shopTransSubtitle.addEventListener('input', (e) => {
+  state.shopI18n[state.shopLang].subtitle = e.target.value;
+});
+els.shopTransAnnouncement.addEventListener('input', (e) => {
+  state.shopI18n[state.shopLang].announcement = e.target.value;
+});
+els.shopTransLocation.addEventListener('input', (e) => {
+  state.shopI18n[state.shopLang].locationNote = e.target.value;
+});
+els.shopCategories.addEventListener('input', () => {
+  renderShopTranslationPanel();
+});
+
+els.aiTranslateShopBtn.addEventListener('click', async () => {
+  setBusy(true, '✨ AI 正在翻译店铺文案与分类（英/马）...');
+  try {
+    const res = await translateFieldsToEnMs({
+      subtitle: els.shopSubtitle.value.trim(),
+      announcement: els.shopAnnouncement.value.trim(),
+      locationNote: els.shopLocationNote.value.trim()
+    });
+    for (const lang of ['en', 'ms']) {
+      state.shopI18n[lang].subtitle = res[lang].subtitle || '';
+      state.shopI18n[lang].announcement = res[lang].announcement || '';
+      state.shopI18n[lang].locationNote = res[lang].locationNote || '';
+      state.shopI18n[lang].categoryMap = state.shopI18n[lang].categoryMap || {};
+    }
+
+    const zhCats = getShopCategoriesListFromInput();
+    await Promise.all(
+      zhCats.map(async (cat) => {
+        const [enCat, msCat] = await Promise.all([
+          translateSingleText(cat, 'en'),
+          translateSingleText(cat, 'ms')
+        ]);
+        state.shopI18n.en.categoryMap[cat] = enCat;
+        state.shopI18n.ms.categoryMap[cat] = msCat;
+      })
+    );
+
+    renderShopTranslationPanel();
+    showToast('店铺英文 & 马来文已翻译完成，可直接手动微调后保存 ✨');
+  } catch (err) {
+    console.error(err);
+    showToast(`翻译失败：${err.message}`);
+  } finally {
+    setBusy(false);
+  }
+});
 
 function renderShopForm() {
   const s = state.catalog?.shop || {};
@@ -486,14 +872,27 @@ function renderShopForm() {
   els.shopThreadsUrl.value = s.threadsUrl || 'https://www.threads.com/@nflorist_?hl=en';
   els.shopWhatsapp.value = s.whatsappNumber || '';
   els.shopCategories.value = (s.categories || []).join(', ');
+
+  state.shopI18n = {
+    en: {
+      subtitle: s.i18n?.en?.subtitle || '',
+      announcement: s.i18n?.en?.announcement || '',
+      locationNote: s.i18n?.en?.locationNote || '',
+      categoryMap: { ...(s.i18n?.en?.categoryMap || {}) }
+    },
+    ms: {
+      subtitle: s.i18n?.ms?.subtitle || '',
+      announcement: s.i18n?.ms?.announcement || '',
+      locationNote: s.i18n?.ms?.locationNote || '',
+      categoryMap: { ...(s.i18n?.ms?.categoryMap || {}) }
+    }
+  };
+  renderShopTranslationPanel();
 }
 
 els.shopSettingsForm.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const cats = els.shopCategories.value
-    .split(/[,，]/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const cats = getShopCategoriesListFromInput();
 
   state.catalog.shop = {
     ...(state.catalog.shop || {}),
@@ -505,11 +904,25 @@ els.shopSettingsForm.addEventListener('submit', async (e) => {
     instagramUrl: els.shopIgUrl.value.trim() || 'https://www.instagram.com/nflorist_/',
     threadsUrl: els.shopThreadsUrl.value.trim() || 'https://www.threads.com/@nflorist_?hl=en',
     whatsappNumber: els.shopWhatsapp.value.trim(),
-    categories: cats.length ? cats : ['浪漫韩系', '向阳田园', '经典玫瑰']
+    categories: cats.length ? cats : ['浪漫韩系', '向阳田园', '经典玫瑰'],
+    i18n: {
+      en: {
+        subtitle: state.shopI18n.en.subtitle.trim(),
+        announcement: state.shopI18n.en.announcement.trim(),
+        locationNote: state.shopI18n.en.locationNote.trim(),
+        categoryMap: { ...(state.shopI18n.en.categoryMap || {}) }
+      },
+      ms: {
+        subtitle: state.shopI18n.ms.subtitle.trim(),
+        announcement: state.shopI18n.ms.announcement.trim(),
+        locationNote: state.shopI18n.ms.locationNote.trim(),
+        categoryMap: { ...(state.shopI18n.ms.categoryMap || {}) }
+      }
+    }
   };
 
   try {
-    await persistCatalog('🏡 Update shop settings');
+    await persistCatalog('🏡 Update shop settings & translations');
     renderBouquetList();
   } catch (err) {
     console.error(err);
@@ -517,7 +930,7 @@ els.shopSettingsForm.addEventListener('submit', async (e) => {
   }
 });
 
-/* ---------------- GitHub Cloud Config Form ---------------- */
+/* ---------------- GitHub Cloud Config & Optional Gemini Key ---------------- */
 
 function populateGitHubForm() {
   const detected = detectGitHubPagesRepo();
@@ -527,7 +940,18 @@ function populateGitHubForm() {
   els.ghBranch.value = cfg.branch || 'main';
   els.ghBasePath.value = cfg.basePath || '';
   els.ghToken.value = state.ghConfig?.token || '';
+  els.geminiKeyInput.value = getGeminiApiKey();
 }
+
+els.aiKeyForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const saved = saveGeminiApiKey(els.geminiKeyInput.value);
+  if (saved) {
+    showToast('已启用 Gemini AI 花艺翻译增强 ✨');
+  } else {
+    showToast('已切换回默认免费自动翻译 ✨');
+  }
+});
 
 els.ghConfigForm.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -599,7 +1023,7 @@ els.disconnectGhBtn.addEventListener('click', () => {
 
 els.genMagicLinkBtn.addEventListener('click', async () => {
   if (!state.ghConfig) return;
-  const link = buildMagicSetupLink(state.ghConfig);
+  const link = buildMagicSetupLink(state.ghConfig, getGeminiApiKey());
   els.magicLinkBox.textContent = link;
   els.magicLinkBox.style.display = 'block';
   if (navigator.clipboard && navigator.clipboard.writeText) {

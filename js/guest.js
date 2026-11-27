@@ -5,15 +5,27 @@ import {
   resolveImageUrl
 } from './store.js';
 
+import {
+  getInitialGuestLang,
+  saveGuestLang,
+  UI_STRINGS,
+  getLocalizedShop,
+  getLocalizedBouquet,
+  getCategoryDisplayLabel
+} from './i18n.js';
+
 // Convenience redirect: index.html#admin -> admin.html
 if (window.location.hash === '#admin') {
   window.location.replace('admin.html');
 }
 
+const ALL_CAT_KEY = '__ALL__';
+
 const state = {
+  lang: getInitialGuestLang(),
   catalog: null,
   source: 'static',
-  activeCategory: '全部',
+  activeCategory: ALL_CAT_KEY,
   searchQuery: '',
   sortBy: 'default',
   selectedBouquet: null
@@ -22,27 +34,40 @@ const state = {
 const els = {
   topNav: document.getElementById('topNav'),
   ambientLayer: document.getElementById('ambientLayer'),
+  langSwitcher: document.getElementById('langSwitcher'),
   navBrandName: document.getElementById('navBrandName'),
   navIgLink: document.getElementById('navIgLink'),
   navThreadsLink: document.getElementById('navThreadsLink'),
+  heroEyebrow: document.getElementById('heroEyebrow'),
   heroTitle: document.getElementById('heroTitle'),
   heroSubtitle: document.getElementById('heroSubtitle'),
+  heroBrowseBtn: document.getElementById('heroBrowseBtn'),
   heroIgLink: document.getElementById('heroIgLink'),
   heroLocationNote: document.getElementById('heroLocationNote'),
   announcementBar: document.getElementById('announcementBar'),
   announcementText: document.getElementById('announcementText'),
   localPreviewBanner: document.getElementById('localPreviewBanner'),
+  localBannerText: document.getElementById('localBannerText'),
+  localBannerBackLink: document.getElementById('localBannerBackLink'),
   resetLocalPreviewBtn: document.getElementById('resetLocalPreviewBtn'),
+  sectionKicker: document.getElementById('sectionKicker'),
+  sectionTitle: document.getElementById('sectionTitle'),
   categoryTabs: document.getElementById('categoryTabs'),
   searchInput: document.getElementById('searchInput'),
   sortSelect: document.getElementById('sortSelect'),
+  optSortDefault: document.getElementById('optSortDefault'),
+  optSortAsc: document.getElementById('optSortAsc'),
+  optSortDesc: document.getElementById('optSortDesc'),
+  optSortNewest: document.getElementById('optSortNewest'),
   resultCount: document.getElementById('resultCount'),
   bouquetGrid: document.getElementById('bouquetGrid'),
   footerBrand: document.getElementById('footerBrand'),
+  footerNote: document.getElementById('footerNote'),
   footerCopyName: document.getElementById('footerCopyName'),
   footerIgLink: document.getElementById('footerIgLink'),
   footerThreadsLink: document.getElementById('footerThreadsLink'),
   footerWaLink: document.getElementById('footerWaLink'),
+  adminEntryLink: document.getElementById('adminEntryLink'),
   yearSpan: document.getElementById('yearSpan'),
   detailModal: document.getElementById('detailModal'),
   modalCloseBtn: document.getElementById('modalCloseBtn'),
@@ -54,12 +79,15 @@ const els = {
   modalOrigPrice: document.getElementById('modalOrigPrice'),
   modalPriceNote: document.getElementById('modalPriceNote'),
   modalFlowersWrap: document.getElementById('modalFlowersWrap'),
+  modalFlowersLabel: document.getElementById('modalFlowersLabel'),
   modalFlowers: document.getElementById('modalFlowers'),
   modalDescWrap: document.getElementById('modalDescWrap'),
+  modalDescLabel: document.getElementById('modalDescLabel'),
   modalDesc: document.getElementById('modalDesc'),
   modalOrderIgBtn: document.getElementById('modalOrderIgBtn'),
   modalOrderWaBtn: document.getElementById('modalOrderWaBtn'),
   modalOrderThreadsBtn: document.getElementById('modalOrderThreadsBtn'),
+  modalOrderHint: document.getElementById('modalOrderHint'),
   toast: document.getElementById('toast')
 };
 
@@ -69,6 +97,10 @@ function showToast(msg) {
   els.toast.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2800);
+}
+
+function t() {
+  return UI_STRINGS[state.lang] || UI_STRINGS.en;
 }
 
 /* ---------------- Ambient Ghibli Petals ---------------- */
@@ -98,18 +130,78 @@ function spawnPetals() {
   els.ambientLayer.appendChild(frag);
 }
 
+/* ---------------- Language Switcher & Static Copy ---------------- */
+
+function applyStaticUiLanguage() {
+  const copy = t();
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-Hans' : state.lang;
+
+  els.langSwitcher.querySelectorAll('.lang-btn').forEach((btn) => {
+    const active = btn.dataset.lang === state.lang;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
+  els.heroEyebrow.textContent = copy.eyebrow;
+  els.heroBrowseBtn.textContent = copy.browseBtn;
+  els.heroIgLink.textContent = copy.igCustomBtn;
+
+  els.localBannerText.textContent = copy.localBannerText;
+  els.localBannerBackLink.textContent = copy.backAdmin;
+  els.resetLocalPreviewBtn.textContent = copy.resetDefault;
+
+  els.sectionKicker.textContent = copy.sectionKicker;
+  els.sectionTitle.textContent = copy.sectionTitle;
+  els.searchInput.placeholder = copy.searchPlaceholder;
+  els.optSortDefault.textContent = copy.sortDefault;
+  els.optSortAsc.textContent = copy.sortPriceAsc;
+  els.optSortDesc.textContent = copy.sortPriceDesc;
+  els.optSortNewest.textContent = copy.sortNewest;
+
+  els.footerNote.textContent = copy.footerNote;
+  els.footerWaLink.textContent = copy.footerWaBtn;
+  els.adminEntryLink.textContent = copy.adminEntry;
+
+  els.modalFlowersLabel.textContent = copy.modalFlowersLabel;
+  els.modalDescLabel.textContent = copy.modalDescLabel;
+  els.modalOrderIgBtn.textContent = copy.modalOrderIgBtn;
+  els.modalOrderWaBtn.textContent = copy.modalOrderWaBtn;
+  els.modalOrderThreadsBtn.textContent = copy.modalOrderThreadsBtn;
+  els.modalOrderHint.textContent = copy.modalOrderHint;
+}
+
+function setLanguage(lang) {
+  state.lang = lang;
+  saveGuestLang(lang);
+  applyStaticUiLanguage();
+  if (state.catalog) {
+    renderShopInfo(state.catalog.shop || {});
+    renderCategories();
+    renderGrid();
+    if (state.selectedBouquet && els.detailModal.classList.contains('open')) {
+      openDetailModal(state.selectedBouquet);
+    }
+  }
+}
+
+els.langSwitcher.querySelectorAll('.lang-btn').forEach((btn) => {
+  btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+});
+
 /* ---------------- Render Shop Info ---------------- */
 
-function renderShopInfo(shop) {
+function renderShopInfo(rawShop) {
+  const copy = t();
+  const shop = getLocalizedShop(rawShop, state.lang);
   const name = shop.name || 'nflorist_';
-  document.title = `${name} · 手工花束展示`;
+  document.title = `${name} · ${copy.pageTitleSuffix}`;
   els.navBrandName.textContent = name;
   els.heroTitle.textContent = name;
   els.footerBrand.textContent = name;
   els.footerCopyName.textContent = name;
   els.yearSpan.textContent = String(new Date().getFullYear());
 
-  els.heroSubtitle.textContent = shop.subtitle || '把晴朗与花香，包进每一束温柔的日常里';
+  els.heroSubtitle.textContent = shop.subtitle;
 
   if (shop.locationNote) {
     els.heroLocationNote.innerHTML = `<span>🌿</span><span>${escapeHtml(shop.locationNote)}</span>`;
@@ -152,22 +244,29 @@ function getAllCategories() {
   const shopCats = state.catalog?.shop?.categories || [];
   const usedCats = (state.catalog?.bouquets || []).map((b) => b.category).filter(Boolean);
   const unique = Array.from(new Set([...shopCats, ...usedCats]));
-  return ['全部', ...unique];
+  return [ALL_CAT_KEY, ...unique];
 }
 
 function renderCategories() {
+  const copy = t();
+  const shop = state.catalog?.shop || {};
   const cats = getAllCategories();
   if (!cats.includes(state.activeCategory)) {
-    state.activeCategory = '全部';
+    state.activeCategory = ALL_CAT_KEY;
   }
+
   els.categoryTabs.innerHTML = cats
-    .map(
-      (cat) => `
-      <button type="button" class="cat-chip ${cat === state.activeCategory ? 'active' : ''}" data-cat="${escapeAttr(cat)}" role="tab" aria-selected="${cat === state.activeCategory}">
-        ${escapeHtml(cat)}
-      </button>
-    `
-    )
+    .map((catKey) => {
+      const label = catKey === ALL_CAT_KEY
+        ? copy.allCategory
+        : getCategoryDisplayLabel(catKey, shop, state.lang);
+      const isActive = catKey === state.activeCategory;
+      return `
+        <button type="button" class="cat-chip ${isActive ? 'active' : ''}" data-cat="${escapeAttr(catKey)}" role="tab" aria-selected="${isActive}">
+          ${escapeHtml(label)}
+        </button>
+      `;
+    })
     .join('');
 
   els.categoryTabs.querySelectorAll('.cat-chip').forEach((btn) => {
@@ -180,16 +279,25 @@ function renderCategories() {
 }
 
 function getFilteredBouquets() {
+  const shop = state.catalog?.shop || {};
   let list = [...(state.catalog?.bouquets || [])];
 
-  if (state.activeCategory !== '全部') {
+  if (state.activeCategory !== ALL_CAT_KEY) {
     list = list.filter((b) => b.category === state.activeCategory);
   }
 
   const q = state.searchQuery.trim().toLowerCase();
   if (q) {
     list = list.filter((b) => {
-      const hay = `${b.name || ''} ${b.category || ''} ${b.flowers || ''} ${b.description || ''} ${b.badge || ''}`.toLowerCase();
+      const en = b.i18n?.en || {};
+      const ms = b.i18n?.ms || {};
+      const loc = getLocalizedBouquet(b, shop, state.lang);
+      const hay = [
+        b.name, b.category, b.flowers, b.description, b.badge,
+        en.name, en.category, en.flowers, en.description, en.badge,
+        ms.name, ms.category, ms.flowers, ms.description, ms.badge,
+        loc.displayCategory
+      ].filter(Boolean).join(' ').toLowerCase();
       return hay.includes(q);
     });
   }
@@ -205,7 +313,6 @@ function getFilteredBouquets() {
       list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
       break;
     default:
-      // Keep owner's curated order, pushing sold-out items softly to the end
       list.sort((a, b) => Number(Boolean(a.soldOut)) - Number(Boolean(b.soldOut)));
       break;
   }
@@ -216,23 +323,26 @@ function getFilteredBouquets() {
 /* ---------------- Render Bouquet Grid ---------------- */
 
 function renderGrid() {
+  const copy = t();
+  const shop = state.catalog?.shop || {};
   const list = getFilteredBouquets();
-  const currency = state.catalog?.shop?.currency || 'RM';
-  els.resultCount.textContent = `共 ${list.length} 款花束`;
+  const currency = shop.currency || 'RM';
+  els.resultCount.textContent = copy.resultCount(list.length);
 
   if (list.length === 0) {
     els.bouquetGrid.innerHTML = `
       <div class="empty-state" style="grid-column: 1 / -1;">
         <div class="emoji">🌷</div>
-        <p style="margin:0 0 6px;font-weight:600;color:var(--ink-primary);">暂时没有找到符合条件的花束</p>
-        <p style="margin:0;font-size:0.88rem;">可以切换分类看看，或直接前往 Instagram 联系我们定制专属花束 ✿</p>
+        <p style="margin:0 0 6px;font-weight:600;color:var(--ink-primary);">${escapeHtml(copy.emptyTitle)}</p>
+        <p style="margin:0;font-size:0.88rem;">${escapeHtml(copy.emptySub)}</p>
       </div>
     `;
     return;
   }
 
   els.bouquetGrid.innerHTML = list
-    .map((b) => {
+    .map((raw) => {
+      const b = getLocalizedBouquet(raw, shop, state.lang);
       const images = Array.isArray(b.images) && b.images.length ? b.images : [];
       const cover = images[0] ? resolveImageUrl(images[0]) : 'assets/icon.svg';
       const priceText = formatPrice(b.price, currency);
@@ -240,31 +350,31 @@ function renderGrid() {
         ? `<span class="price-original">${escapeHtml(formatPrice(b.originalPrice, currency))}</span>`
         : '';
       const badgeHtml = b.soldOut
-        ? `<span class="badge-pill sold">已售罄</span>`
-        : b.badge
-          ? `<span class="badge-pill">${escapeHtml(b.badge)}</span>`
+        ? `<span class="badge-pill sold">${escapeHtml(copy.soldOutBadge)}</span>`
+        : b.displayBadge
+          ? `<span class="badge-pill">${escapeHtml(b.displayBadge)}</span>`
           : '<span></span>';
       const multiHtml = images.length > 1 ? `<span class="photo-count-pill">📷 ${images.length}</span>` : '';
 
       return `
-        <article class="bouquet-card ${b.soldOut ? 'sold-out' : ''}" data-id="${escapeAttr(b.id)}" tabindex="0" role="button" aria-label="查看 ${escapeAttr(b.name)} 详情">
+        <article class="bouquet-card ${b.soldOut ? 'sold-out' : ''}" data-id="${escapeAttr(b.id)}" tabindex="0" role="button" aria-label="${escapeAttr(b.displayName)}">
           <div class="card-photo">
-            <img src="${escapeAttr(cover)}" alt="${escapeAttr(b.name)}" loading="lazy" />
+            <img src="${escapeAttr(cover)}" alt="${escapeAttr(b.displayName)}" loading="lazy" />
             <div class="card-badges">
               ${badgeHtml}
               ${multiHtml}
             </div>
           </div>
           <div class="card-body">
-            ${b.category ? `<div class="card-cat">${escapeHtml(b.category)}</div>` : ''}
-            <h3 class="card-title">${escapeHtml(b.name)}</h3>
-            ${b.priceNote || b.flowers ? `<div class="card-note">${escapeHtml(b.priceNote || b.flowers)}</div>` : ''}
+            ${b.displayCategory ? `<div class="card-cat">${escapeHtml(b.displayCategory)}</div>` : ''}
+            <h3 class="card-title">${escapeHtml(b.displayName)}</h3>
+            ${b.displayPriceNote || b.displayFlowers ? `<div class="card-note">${escapeHtml(b.displayPriceNote || b.displayFlowers)}</div>` : ''}
             <div class="card-price-row">
               <div>
                 <span class="price-current">${escapeHtml(priceText)}</span>
                 ${origHtml}
               </div>
-              <span class="card-cta-hint">详情 →</span>
+              <span class="card-cta-hint">${escapeHtml(copy.cardDetails)}</span>
             </div>
           </div>
         </article>
@@ -289,21 +399,23 @@ function renderGrid() {
 
 /* ---------------- Detail Modal ---------------- */
 
-function openDetailModal(b) {
-  state.selectedBouquet = b;
+function openDetailModal(rawBouquet) {
+  state.selectedBouquet = rawBouquet;
+  const copy = t();
   const shop = state.catalog?.shop || {};
+  const b = getLocalizedBouquet(rawBouquet, shop, state.lang);
   const currency = shop.currency || 'RM';
   const images = Array.isArray(b.images) && b.images.length ? b.images.map((s) => resolveImageUrl(s)) : ['assets/icon.svg'];
 
   els.modalMainImg.src = images[0];
-  els.modalMainImg.alt = b.name || '';
+  els.modalMainImg.alt = b.displayName;
 
   if (images.length > 1) {
     els.modalThumbs.style.display = 'flex';
     els.modalThumbs.innerHTML = images
       .map(
         (src, idx) => `
-        <button type="button" class="modal-thumb ${idx === 0 ? 'active' : ''}" data-idx="${idx}" aria-label="查看第 ${idx + 1} 张照片">
+        <button type="button" class="modal-thumb ${idx === 0 ? 'active' : ''}" data-idx="${idx}">
           <img src="${escapeAttr(src)}" alt="" />
         </button>
       `
@@ -323,12 +435,12 @@ function openDetailModal(b) {
   }
 
   const tags = [];
-  if (b.category) tags.push(`<span class="modal-tag">${escapeHtml(b.category)}</span>`);
-  if (b.soldOut) tags.push(`<span class="modal-tag accent">暂已售罄 · 可咨询同色系定制</span>`);
-  else if (b.badge) tags.push(`<span class="modal-tag accent">${escapeHtml(b.badge)}</span>`);
+  if (b.displayCategory) tags.push(`<span class="modal-tag">${escapeHtml(b.displayCategory)}</span>`);
+  if (b.soldOut) tags.push(`<span class="modal-tag accent">${escapeHtml(copy.soldOutModalTag)}</span>`);
+  else if (b.displayBadge) tags.push(`<span class="modal-tag accent">${escapeHtml(b.displayBadge)}</span>`);
   els.modalTags.innerHTML = tags.join('');
 
-  els.modalTitle.textContent = b.name || '未命名花束';
+  els.modalTitle.textContent = b.displayName;
   els.modalPrice.textContent = formatPrice(b.price, currency);
 
   if (b.originalPrice) {
@@ -337,17 +449,17 @@ function openDetailModal(b) {
   } else {
     els.modalOrigPrice.style.display = 'none';
   }
-  els.modalPriceNote.textContent = b.priceNote || '';
+  els.modalPriceNote.textContent = b.displayPriceNote;
 
-  if (b.flowers) {
-    els.modalFlowers.textContent = b.flowers;
+  if (b.displayFlowers) {
+    els.modalFlowers.textContent = b.displayFlowers;
     els.modalFlowersWrap.style.display = 'block';
   } else {
     els.modalFlowersWrap.style.display = 'none';
   }
 
-  if (b.description) {
-    els.modalDesc.textContent = b.description;
+  if (b.displayDescription) {
+    els.modalDesc.textContent = b.displayDescription;
     els.modalDescWrap.style.display = 'block';
   } else {
     els.modalDescWrap.style.display = 'none';
@@ -355,7 +467,7 @@ function openDetailModal(b) {
 
   const waClean = (shop.whatsappNumber || '').replace(/[^\d]/g, '');
   if (waClean) {
-    const text = `你好 ${shop.name || 'nflorist_'}！我想咨询这款花束：「${b.name}」（${formatPrice(b.price, currency)}）`;
+    const text = copy.inquiryTemplate(shop.name || 'nflorist_', b.displayName, formatPrice(b.price, currency));
     els.modalOrderWaBtn.href = `https://wa.me/${waClean}?text=${encodeURIComponent(text)}`;
     els.modalOrderWaBtn.style.display = 'inline-flex';
   } else {
@@ -382,21 +494,22 @@ document.addEventListener('keydown', (e) => {
 });
 
 els.modalOrderIgBtn.addEventListener('click', async () => {
-  const b = state.selectedBouquet;
+  const copy = t();
   const shop = state.catalog?.shop || {};
+  const b = state.selectedBouquet ? getLocalizedBouquet(state.selectedBouquet, shop, state.lang) : null;
   const currency = shop.currency || 'RM';
   const igUrl = shop.instagramUrl || 'https://www.instagram.com/nflorist_/';
-  const msg = b ? `你好！我想咨询这款花束：【${b.name}】(${formatPrice(b.price, currency)})` : '';
+  const msg = b ? copy.inquiryTemplate(shop.name || 'nflorist_', b.displayName, formatPrice(b.price, currency)) : '';
 
   if (msg && navigator.clipboard && navigator.clipboard.writeText) {
     try {
       await navigator.clipboard.writeText(msg);
-      showToast('已复制花束名称与价格，正在前往 Instagram ✿');
+      showToast(copy.toastCopiedIg);
     } catch {
-      showToast('正在前往 Instagram ✿');
+      showToast(copy.toastGoingIg);
     }
   } else {
-    showToast('正在前往 Instagram ✿');
+    showToast(copy.toastGoingIg);
   }
 
   setTimeout(() => {
@@ -418,7 +531,7 @@ els.sortSelect.addEventListener('change', (e) => {
 
 els.resetLocalPreviewBtn.addEventListener('click', async () => {
   await clearLocalCatalog();
-  showToast('已恢复线上默认数据');
+  showToast(t().toastResetLocal);
   init();
 });
 
@@ -446,6 +559,7 @@ function escapeAttr(str) {
 }
 
 async function init() {
+  applyStaticUiLanguage();
   try {
     const { catalog, source } = await loadGuestCatalog();
     state.catalog = catalog;
@@ -456,11 +570,12 @@ async function init() {
     renderGrid();
   } catch (err) {
     console.error(err);
+    const copy = t();
     els.bouquetGrid.innerHTML = `
       <div class="empty-state" style="grid-column: 1 / -1;">
         <div class="emoji">🌾</div>
-        <p style="margin:0 0 6px;font-weight:600;">花束列表加载中遇到小问题</p>
-        <p style="margin:0;font-size:0.86rem;">请稍后刷新页面重试（如果直接在本地双击打开 HTML，请使用本地服务器或 GitHub Pages 访问）。</p>
+        <p style="margin:0 0 6px;font-weight:600;">${escapeHtml(copy.loadErrorTitle)}</p>
+        <p style="margin:0;font-size:0.86rem;">${escapeHtml(copy.loadErrorSub)}</p>
       </div>
     `;
   }

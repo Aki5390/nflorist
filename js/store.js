@@ -132,14 +132,18 @@ export function clearGitHubConfig() {
  * Generates a private one-tap setup link so the owner can configure her phone
  * in 1 second without typing repo details or tokens manually.
  */
-export function buildMagicSetupLink(cfg) {
-  const payload = utf8ToBase64(JSON.stringify({
+export function buildMagicSetupLink(cfg, geminiKey = '') {
+  const payloadObj = {
     owner: cfg.owner.trim(),
     repo: cfg.repo.trim(),
     branch: (cfg.branch || 'main').trim(),
     token: cfg.token.trim(),
     basePath: (cfg.basePath || '').replace(/^\/+|\/+$/g, '')
-  }));
+  };
+  if (geminiKey && geminiKey.trim()) {
+    payloadObj.geminiKey = geminiKey.trim();
+  }
+  const payload = utf8ToBase64(JSON.stringify(payloadObj));
   const url = new URL(window.location.href);
   url.hash = `setup=${encodeURIComponent(payload)}`;
   return url.toString();
@@ -154,6 +158,9 @@ export function tryImportMagicSetupFromHash() {
     const cfg = JSON.parse(json);
     if (cfg && cfg.owner && cfg.repo && cfg.token) {
       const saved = saveGitHubConfig(cfg);
+      if (cfg.geminiKey && typeof cfg.geminiKey === 'string') {
+        localStorage.setItem('nflorist_gemini_key_v1', cfg.geminiKey.trim());
+      }
       // Immediately clear sensitive token from address bar & history
       history.replaceState(null, '', window.location.pathname + window.location.search);
       return saved;

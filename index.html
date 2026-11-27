@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>nflorist_ · 手工花束展示</title>
-  <meta name="description" content="nflorist_ 温馨手工花束展示与价目一览，点击喜欢的花束即可联系 Instagram / Threads 预订。" />
+  <meta name="description" content="nflorist_ handmade floral bouquets & price showcase. Browse blooms and order directly via Instagram or Threads." />
   <meta name="theme-color" content="#FBF6EE" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="manifest" href="manifest.json" />
@@ -24,7 +24,12 @@
         <img src="assets/icon.svg" alt="" class="brand-icon" />
         <span class="brand-text" id="navBrandName">nflorist_</span>
       </a>
-      <nav class="nav-socials" aria-label="社交媒体">
+      <nav class="nav-socials" aria-label="Language and Social">
+        <div class="lang-switcher" id="langSwitcher" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="zh">中文</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="ms">BM</button>
+        </div>
         <a id="navIgLink" class="social-pill" href="https://www.instagram.com/nflorist_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
           <span>Instagram</span>
@@ -43,11 +48,11 @@
     <div class="hero-overlay" aria-hidden="true"></div>
 
     <div class="hero-card">
-      <div class="hero-eyebrow">✿ Handmade Floral Studio</div>
+      <div class="hero-eyebrow" id="heroEyebrow">✿ Handmade Floral Studio</div>
       <h1 class="hero-title" id="heroTitle">nflorist_</h1>
       <p class="hero-subtitle" id="heroSubtitle">把晴朗与花香，包进每一束温柔的日常里</p>
       <div class="hero-actions">
-        <a href="#catalog" class="btn btn-primary">浏览花束与价目 ↓</a>
+        <a href="#catalog" class="btn btn-primary" id="heroBrowseBtn">浏览花束与价目 ↓</a>
         <a id="heroIgLink" href="https://www.instagram.com/nflorist_/" target="_blank" rel="noopener noreferrer" class="btn btn-soft">
           Instagram 私信定制
         </a>
@@ -67,17 +72,17 @@
     </div>
 
     <div class="local-preview-banner" id="localPreviewBanner" style="display:none;">
-      <span>🌿 当前正在展示你在本机【店主后台】保存的本地预览数据（仅本浏览器可见）。</span>
+      <span id="localBannerText">🌿 当前正在展示你在本机【店主后台】保存的本地预览数据（仅本浏览器可见）。</span>
       <div style="display:flex;gap:8px;">
-        <a href="admin.html" style="text-decoration:underline;font-weight:600;">返回后台</a>
+        <a href="admin.html" id="localBannerBackLink" style="text-decoration:underline;font-weight:600;">返回后台</a>
         <button type="button" id="resetLocalPreviewBtn">恢复默认展示</button>
       </div>
     </div>
 
     <section class="catalog-section" id="catalog">
       <div class="section-header">
-        <div class="section-kicker">Floral Gallery</div>
-        <h2 class="section-title">花束价目与作品一览</h2>
+        <div class="section-kicker" id="sectionKicker">Floral Gallery</div>
+        <h2 class="section-title" id="sectionTitle">花束价目与作品一览</h2>
       </div>
 
       <div class="controls-bar">
@@ -86,15 +91,15 @@
         <div class="filter-row">
           <div class="search-box">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="search" id="searchInput" placeholder="搜索花束名称或花材（如：玫瑰、向日葵）..." aria-label="搜索花束" />
+            <input type="search" id="searchInput" placeholder="搜索花束名称或花材（如：玫瑰、向日葵）..." aria-label="Search bouquets" />
           </div>
           <div class="sort-wrap">
             <span class="result-count" id="resultCount"></span>
-            <select id="sortSelect" class="sort-select" aria-label="排序方式">
-              <option value="default">推荐排序</option>
-              <option value="price-asc">价格：从低到高</option>
-              <option value="price-desc">价格：从高到低</option>
-              <option value="newest">最新上架</option>
+            <select id="sortSelect" class="sort-select" aria-label="Sort">
+              <option value="default" id="optSortDefault">推荐排序</option>
+              <option value="price-asc" id="optSortAsc">价格：从低到高</option>
+              <option value="price-desc" id="optSortDesc">价格：从高到低</option>
+              <option value="newest" id="optSortNewest">最新上架</option>
             </select>
           </div>
         </div>
@@ -126,7 +131,7 @@
       <div class="footer-bottom">
         <span>© <span id="yearSpan"></span> <span id="footerCopyName">nflorist_</span></span>
         <span>·</span>
-        <a href="admin.html" class="admin-entry-link">✿ 店主管理入口</a>
+        <a href="admin.html" class="admin-entry-link" id="adminEntryLink">✿ 店主管理入口</a>
       </div>
     </div>
   </footer>
@@ -134,7 +139,7 @@
   <!-- Bouquet Detail Modal -->
   <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-sheet">
-      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="关闭详情">×</button>
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close">×</button>
 
       <div class="modal-gallery">
         <div class="modal-main-img-wrap">
@@ -154,12 +159,12 @@
         </div>
 
         <div id="modalFlowersWrap" style="display:none;">
-          <div class="modal-block-label">主要花材</div>
+          <div class="modal-block-label" id="modalFlowersLabel">主要花材</div>
           <p class="modal-desc" id="modalFlowers"></p>
         </div>
 
         <div id="modalDescWrap" style="display:none;">
-          <div class="modal-block-label">花束介绍</div>
+          <div class="modal-block-label" id="modalDescLabel">花束介绍</div>
           <p class="modal-desc" id="modalDesc"></p>
         </div>
 
@@ -175,7 +180,7 @@
               前往 Threads 看看
             </a>
           </div>
-          <div class="modal-order-hint">点击上方按钮会自动复制花束名称与价格，私信直接粘贴即可 ✿</div>
+          <div class="modal-order-hint" id="modalOrderHint">点击上方按钮会自动复制花束名称与价格，私信直接粘贴即可 ✿</div>
         </div>
       </div>
     </div>

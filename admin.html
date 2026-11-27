@@ -24,7 +24,7 @@
         <img src="assets/icon.svg" alt="" />
         <div>
           <h1>nflorist_ 店主后台</h1>
-          <small>手机拍照上传 · 随时改价上架</small>
+          <small>中文管理 · 自动 AI 翻译英/马双语</small>
         </div>
       </div>
       <div class="admin-header-actions">
@@ -41,7 +41,7 @@
           <span class="sync-dot amber"></span>本地预览模式（尚未连接 GitHub 云端）
         </div>
         <div class="sync-info-sub" id="syncSub">
-          现在就可以测试上传照片与改价；前往「云端同步」绑定 GitHub 后，手机上传即可自动更新到公开网站！
+          现在就可以测试上传照片、改价与 AI 翻译；前往「云端同步」绑定 GitHub 后，手机上传即可自动更新到公开网站！
         </div>
       </div>
       <button type="button" class="btn btn-soft btn-sm" id="quickGoSyncBtn">去绑定云端</button>
@@ -66,7 +66,7 @@
     <!-- TAB 2: Shop Settings -->
     <section class="tab-panel" id="tab-shop">
       <form class="panel-card" id="shopSettingsForm">
-        <h2>店铺基本信息</h2>
+        <h2>店铺基本信息（中文主内容）</h2>
         <p class="hint">修改后点击保存，顾客打开网页即可看到最新店名、公告、货币与联系方式。</p>
 
         <div class="form-grid two-col">
@@ -89,15 +89,15 @@
 
         <div class="form-grid" style="margin-top:14px;">
           <div class="field">
-            <label for="shopSubtitle">首页主标语</label>
+            <label for="shopSubtitle">首页主标语（中文）</label>
             <input type="text" id="shopSubtitle" placeholder="把晴朗与花香，包进每一束温柔的日常里" />
           </div>
           <div class="field">
-            <label for="shopAnnouncement">顶部公告栏（留空则隐藏）</label>
+            <label for="shopAnnouncement">顶部公告栏（中文，留空则隐藏）</label>
             <input type="text" id="shopAnnouncement" placeholder="每一束花皆为手工现包 · 支持按预算与色系定制" />
           </div>
           <div class="field">
-            <label for="shopLocationNote">预约 / 配送小提示</label>
+            <label for="shopLocationNote">预约 / 配送小提示（中文）</label>
             <input type="text" id="shopLocationNote" placeholder="手工新鲜花束 · 建议提前 1–2 天预约" />
           </div>
         </div>
@@ -119,13 +119,43 @@
             <input type="tel" id="shopWhatsapp" placeholder="留空则仅显示 IG & Threads" />
           </div>
           <div class="field">
-            <label for="shopCategories">花束分类（用逗号分隔）</label>
+            <label for="shopCategories">花束分类（中文，用逗号分隔）</label>
             <input type="text" id="shopCategories" placeholder="浪漫韩系, 向阳田园, 经典玫瑰, 氛围感定制" />
           </div>
         </div>
 
+        <!-- Shop Multilingual AI Translation Panel -->
+        <div class="ai-translate-panel" style="margin-top:18px;">
+          <div class="ai-panel-top">
+            <div class="ai-panel-title">🌐 店铺多语言翻译（英文 / 马来文）</div>
+            <button type="button" class="btn btn-sage btn-sm" id="aiTranslateShopBtn">✨ AI 一键翻译店铺文案</button>
+          </div>
+          <div class="ai-lang-tabs" id="shopLangTabs">
+            <button type="button" class="ai-lang-tab active" data-lang="en">🇬🇧 英文 (English)</button>
+            <button type="button" class="ai-lang-tab" data-lang="ms">🇲🇾 马来文 (Bahasa Melayu)</button>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="shopTransSubtitle">首页主标语（<span class="shop-lang-name">英文</span>）</label>
+              <input type="text" id="shopTransSubtitle" placeholder="点击上方「AI 一键翻译」或手动填写" />
+            </div>
+            <div class="field">
+              <label for="shopTransAnnouncement">顶部公告栏（<span class="shop-lang-name">英文</span>）</label>
+              <input type="text" id="shopTransAnnouncement" placeholder="点击上方「AI 一键翻译」或手动填写" />
+            </div>
+            <div class="field">
+              <label for="shopTransLocation">预约 / 配送小提示（<span class="shop-lang-name">英文</span>）</label>
+              <input type="text" id="shopTransLocation" placeholder="点击上方「AI 一键翻译」或手动填写" />
+            </div>
+            <div class="field">
+              <label>分类名称翻译（<span class="shop-lang-name">英文</span>）</label>
+              <div class="cat-translate-list" id="shopCatTranslateList"></div>
+            </div>
+          </div>
+        </div>
+
         <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="submit" class="btn btn-primary">保存店铺设置</button>
+          <button type="submit" class="btn btn-primary">保存店铺设置（含中/英/马）</button>
         </div>
       </form>
     </section>
@@ -142,7 +172,7 @@
           <div class="form-grid two-col">
             <div class="field">
               <label for="ghOwner">GitHub 用户名 (Owner)</label>
-              <input type="text" id="ghOwner" required placeholder="例如：stevewong" />
+              <input type="text" id="ghOwner" required placeholder="例如：Aki5390" />
             </div>
             <div class="field">
               <label for="ghRepo">仓库名称 (Repo)</label>
@@ -187,6 +217,20 @@
       </div>
 
       <div class="panel-card">
+        <h2>✨ AI 翻译引擎设置（可选增强）</h2>
+        <p class="hint">
+          系统<strong>默认已内置免费神经翻译</strong>，无需任何配置就能自动把中文花名、花材与简介翻译成英文和马来文。如果你希望翻译文案更有「高端花店润色感」，也可以可选填入免费的 Google Gemini API Key（留空则使用默认免费翻译）。
+        </p>
+        <form id="aiKeyForm" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;">
+          <div class="field" style="flex:1 1 240px;">
+            <label for="geminiKeyInput">Gemini API Key（完全可选）</label>
+            <input type="password" id="geminiKeyInput" placeholder="留空即使用内置免费翻译" autocomplete="off" />
+          </div>
+          <button type="submit" class="btn btn-soft btn-sm">保存翻译设置</button>
+        </form>
+      </div>
+
+      <div class="panel-card">
         <h2>数据备份与恢复</h2>
         <p class="hint">随时可以导出花束清单备份，或重置本机预览数据。</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;">
@@ -228,7 +272,7 @@
 
       <div class="form-grid two-col">
         <div class="field">
-          <label for="bqName">花束名称 *</label>
+          <label for="bqName">花束名称（中文）*</label>
           <input type="text" id="bqName" required placeholder="例如：晨曦蜜桃玫瑰" />
         </div>
         <div class="field">
@@ -243,19 +287,19 @@
           <input type="number" id="bqOrigPrice" min="0" step="0.01" inputmode="decimal" placeholder="留空不显示" />
         </div>
         <div class="field">
-          <label for="bqPriceNote">尺寸 / 规格备注（可选）</label>
+          <label for="bqPriceNote">尺寸 / 规格备注（中文，可选）</label>
           <input type="text" id="bqPriceNote" placeholder="例如：M号 · 约 38cm" />
         </div>
       </div>
 
       <div class="field" style="margin-top:12px;">
-        <label for="bqCategory">分类</label>
+        <label for="bqCategory">分类（中文）</label>
         <input type="text" id="bqCategory" placeholder="点选下方标签或直接输入" />
         <div class="quick-chips" id="categoryQuickChips"></div>
       </div>
 
       <div class="field" style="margin-top:12px;">
-        <label for="bqBadge">角标标签（可选）</label>
+        <label for="bqBadge">角标标签（中文，可选）</label>
         <input type="text" id="bqBadge" placeholder="例如：热卖、新品、季节限定" />
         <div class="quick-chips" id="badgeQuickChips">
           <button type="button" class="quick-chip" data-val="">无</button>
@@ -268,13 +312,95 @@
       </div>
 
       <div class="field" style="margin-top:12px;">
-        <label for="bqFlowers">主要花材（可选）</label>
+        <label for="bqFlowers">主要花材（中文，可选）</label>
         <input type="text" id="bqFlowers" placeholder="例如：浅粉玫瑰、洋甘菊、尤加利叶" />
       </div>
 
       <div class="field" style="margin-top:12px;">
-        <label for="bqDesc">花束简介（可选）</label>
+        <label for="bqDesc">花束简介（中文，可选）</label>
         <textarea id="bqDesc" placeholder="写一句温柔的描述，或适用场合（生日、纪念日、毕业等）..."></textarea>
+      </div>
+
+      <!-- Live AI Translation Preview & Manual Edit Panel -->
+      <div class="ai-translate-panel" id="bqAiPanel">
+        <div class="ai-panel-top">
+          <div class="ai-panel-title">
+            <span>🌐 AI 多语言翻译预览</span>
+            <span class="ai-status-pill" id="aiStatusPill">输入中文自动翻译</span>
+          </div>
+          <button type="button" class="btn btn-sage btn-sm" id="aiRetranslateBtn">✨ 重新 AI 翻译</button>
+        </div>
+
+        <div class="ai-lang-tabs" id="bqLangTabs">
+          <button type="button" class="ai-lang-tab active" data-lang="en">🇬🇧 英文预览 (English)</button>
+          <button type="button" class="ai-lang-tab" data-lang="ms">🇲🇾 马来文预览 (Bahasa Melayu)</button>
+        </div>
+
+        <!-- Mini Customer Card Preview -->
+        <div class="ai-live-preview-card">
+          <div class="ai-preview-label">
+            <span id="aiPreviewCardLabel">顾客端英文展示预览</span>
+            <span style="font-weight:500;color:var(--ink-muted);">可在下方直接手动修改</span>
+          </div>
+          <div class="ai-preview-head">
+            <div class="ai-preview-name" id="aiPreviewName">输入中文花名后自动预览...</div>
+            <div class="ai-preview-price" id="aiPreviewPrice"></div>
+          </div>
+          <div class="ai-preview-meta" id="aiPreviewMeta"></div>
+          <div class="ai-preview-text" id="aiPreviewFlowers" style="display:none;"></div>
+          <div class="ai-preview-text" id="aiPreviewDesc" style="display:none;"></div>
+        </div>
+
+        <!-- Editable Translated Fields -->
+        <div class="form-grid two-col">
+          <div class="field">
+            <label for="trName">
+              花束名称（<span class="bq-lang-name">英文</span>）
+              <span class="manual-badge" id="manual-name" style="display:none;">已手动修改</span>
+            </label>
+            <input type="text" id="trName" data-tr-field="name" placeholder="AI 自动生成，可直接改写" />
+          </div>
+          <div class="field">
+            <label for="trPriceNote">
+              规格备注（<span class="bq-lang-name">英文</span>）
+              <span class="manual-badge" id="manual-priceNote" style="display:none;">已手动修改</span>
+            </label>
+            <input type="text" id="trPriceNote" data-tr-field="priceNote" placeholder="可选" />
+          </div>
+        </div>
+
+        <div class="form-grid two-col" style="margin-top:10px;">
+          <div class="field">
+            <label for="trCategory">
+              分类（<span class="bq-lang-name">英文</span>）
+              <span class="manual-badge" id="manual-category" style="display:none;">已手动修改</span>
+            </label>
+            <input type="text" id="trCategory" data-tr-field="category" placeholder="自动对应分类翻译" />
+          </div>
+          <div class="field">
+            <label for="trBadge">
+              角标标签（<span class="bq-lang-name">英文</span>）
+              <span class="manual-badge" id="manual-badge" style="display:none;">已手动修改</span>
+            </label>
+            <input type="text" id="trBadge" data-tr-field="badge" placeholder="可选" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <label for="trFlowers">
+            主要花材（<span class="bq-lang-name">英文</span>）
+            <span class="manual-badge" id="manual-flowers" style="display:none;">已手动修改</span>
+          </label>
+          <input type="text" id="trFlowers" data-tr-field="flowers" placeholder="AI 自动翻译花材名称" />
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <label for="trDesc">
+            花束简介（<span class="bq-lang-name">英文</span>）
+            <span class="manual-badge" id="manual-description" style="display:none;">已手动修改</span>
+          </label>
+          <textarea id="trDesc" data-tr-field="description" style="min-height:68px;" placeholder="AI 自动翻译花束介绍，可随时手动润色"></textarea>
+        </div>
       </div>
 
       <div class="switch-row" style="margin-top:14px;">
@@ -286,7 +412,7 @@
       </div>
 
       <div style="margin-top:18px;display:flex;gap:10px;">
-        <button type="submit" class="btn btn-primary" style="flex:1;" id="saveBouquetBtn">保存并发布</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;" id="saveBouquetBtn">保存并发布（含中/英/马）</button>
         <button type="button" class="btn btn-soft" id="cancelEditorBtn">取消</button>
       </div>
     </form>

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-27T14:15:00.000Z",
+  "updatedAt": "2026-11-27T15:25:00.000Z",
   "shop": {
     "name": "nflorist_",
     "subtitle": "把晴朗与花香，包进每一束温柔的日常里",
@@ -16,7 +16,33 @@
       "经典玫瑰",
       "氛围感定制",
       "毕业 / 庆典"
-    ]
+    ],
+    "i18n": {
+      "en": {
+        "subtitle": "Wrapping warm sunlight and fresh blooms into every tender moment",
+        "announcement": "Every bouquet is hand-wrapped to order · Custom colors & budgets welcome — tap any bouquet to enquire on Instagram",
+        "locationNote": "Fresh handcrafted bouquets · Best booked 1–2 days in advance",
+        "categoryMap": {
+          "浪漫韩系": "Korean Romantic",
+          "向阳田园": "Sunny Meadow",
+          "经典玫瑰": "Classic Roses",
+          "氛围感定制": "Bespoke Aesthetic",
+          "毕业 / 庆典": "Graduation & Events"
+        }
+      },
+      "ms": {
+        "subtitle": "Membungkus sinar hangat dan haruman bunga segar dalam setiap detik bermakna",
+        "announcement": "Setiap jambangan digubah segar dengan tangan · Boleh tempah khas ikut warna & bajet — klik mana-mana jambangan untuk DM Instagram",
+        "locationNote": "Jambangan bunga segar buatan tangan · Disyorkan tempah 1–2 hari lebih awal",
+        "categoryMap": {
+          "浪漫韩系": "Gaya Korea Romantik",
+          "向阳田园": "Taman Matahari",
+          "经典玫瑰": "Ros Klasik",
+          "氛围感定制": "Tempahan Khas",
+          "毕业 / 庆典": "Konvokesyen & Majlis"
+        }
+      }
+    }
   },
   "bouquets": [
     {
@@ -34,7 +60,25 @@
       "images": [
         "images/samples/bouquet-1.jpg"
       ],
-      "createdAt": "2026-11-27T10:00:00.000Z"
+      "createdAt": "2026-11-27T10:00:00.000Z",
+      "i18n": {
+        "en": {
+          "name": "Blush Cloud Korean Bouquet",
+          "priceNote": "Signature · Butter-cream matte wrap",
+          "category": "Korean Romantic",
+          "badge": "Best Seller",
+          "flowers": "Blush pink ranunculus, white lisianthus, pink astilbe, eucalyptus",
+          "description": "Soft afternoon light captured in pastel blush and ivory blooms, finished with a dusty rose silk ribbon — dreamy and photogenic for birthdays, anniversaries, and confessions."
+        },
+        "ms": {
+          "name": "Jambangan Awan Merah Jambu Korea",
+          "priceNote": "Saiz Istimewa · Balutan matte krim",
+          "category": "Gaya Korea Romantik",
+          "badge": "Terlaris",
+          "flowers": "Ranunculus merah jambu lembut, lisianthus putih, astilbe, daun eucalyptus",
+          "description": "Lembut bagai cahaya petang di jendela kayu, gabungan rona merah jambu krim dan putih bersih bersama reben sutera — sangat manis untuk hari jadi, ulang tahun dan kejutan istimewa."
+        }
+      }
     },
     {
       "id": "bq-sample-2",
@@ -51,7 +95,25 @@
       "images": [
         "images/samples/bouquet-2.jpg"
       ],
-      "createdAt": "2026-11-27T09:30:00.000Z"
+      "createdAt": "2026-11-27T09:30:00.000Z",
+      "i18n": {
+        "en": {
+          "name": "Summer Sunflower Meadow",
+          "priceNote": "Size M · Cheerful garden style",
+          "category": "Sunny Meadow",
+          "badge": "Graduation Pick",
+          "flowers": "Sunflowers, white chamomile daisies, yellow craspedia, baby's breath, eucalyptus",
+          "description": "Bright and uplifting storybook meadow vibes infused with summer sunshine. A heartwarming pick for graduations, well-wishes, or simply brightening someone's day."
+        },
+        "ms": {
+          "name": "Taman Bunga Matahari Musim Panas",
+          "priceNote": "Saiz M · Gaya taman ceria",
+          "category": "Taman Matahari",
+          "badge": "Pilihan Konvokesyen",
+          "flowers": "Bunga matahari, chamomile putih, craspedia kuning, baby's breath, eucalyptus",
+          "description": "Ceria dan menenangkan bagai angin padang bunga musim panas. Pilihan sempurna untuk majlis konvokesyen, ucapan tahniah atau menceriakan hari seseorang."
+        }
+      }
     }
   ]
 }
