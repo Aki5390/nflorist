@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-27T14:15:00.000Z",
+  "shop": {
+    "name": "nflorist_",
+    "subtitle": "把晴朗与花香，包进每一束温柔的日常里",
+    "announcement": "每一束花皆为手工现包 · 支持按预算与色系定制，点击任意花束即可跳转 Instagram 私信咨询预订",
+    "currency": "RM",
+    "instagramUrl": "https://www.instagram.com/nflorist_/",
+    "threadsUrl": "https://www.threads.com/@nflorist_?hl=en",
+    "whatsappNumber": "",
+    "locationNote": "手工新鲜花束 · 建议提前 1–2 天预约",
+    "categories": [
+      "浪漫韩系",
+      "向阳田园",
+      "经典玫瑰",
+      "氛围感定制",
+      "毕业 / 庆典"
+    ]
+  },
+  "bouquets": [
+    {
+      "id": "bq-sample-1",
+      "name": "云端粉荔枝韩系花束",
+      "price": 158,
+      "originalPrice": 178,
+      "priceNote": "精致款 · 奶油雾面包装",
+      "category": "浪漫韩系",
+      "badge": "热卖推荐",
+      "soldOut": false,
+      "featured": true,
+      "flowers": "浅粉洋牡丹、白洋桔梗、落新妇、尤加利叶",
+      "description": "像午后洒进木屋窗台的柔光，低饱和奶油粉与雾白交织出轻盈层次，搭配温柔干枯玫瑰色丝带，生日、纪念日与表白都非常出片。",
+      "images": [
+        "images/samples/bouquet-1.jpg"
+      ],
+      "createdAt": "2026-11-27T10:00:00.000Z"
+    },
+    {
+      "id": "bq-sample-2",
+      "name": "夏日向日葵小森林",
+      "price": 118,
+      "originalPrice": null,
+      "priceNote": "M号 · 元气田园款",
+      "category": "向阳田园",
+      "badge": "毕业人气",
+      "soldOut": false,
+      "featured": true,
+      "flowers": "精品向日葵、白色洋甘菊、黄金球、满天星、尤加利",
+      "description": "明朗治愈的宫崎骏夏日田园感，带着微风与阳光气息。送给毕业的朋友、探望祝福，或单纯想让对方开心的一天。",
+      "images": [
+        "images/samples/bouquet-2.jpg"
+      ],
+      "createdAt": "2026-11-27T09:30:00.000Z"
+    }
+  ]
+}

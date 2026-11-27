@@ -1,0 +1,16 @@
+{
+  "name": "nflorist_ 花艺小铺",
+  "short_name": "nflorist_",
+  "description": "nflorist_ 手工花束展示与移动端管理",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FBF6EE",
+  "theme_color": "#F4E7D3",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>nflorist_ · 手工花束展示</title>
+  <meta name="description" content="nflorist_ 温馨手工花束展示与价目一览，点击喜欢的花束即可联系 Instagram / Threads 预订。" />
+  <meta name="theme-color" content="#FBF6EE" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Subtle floating sunlit petals -->
+  <div class="ambient-layer" id="ambientLayer" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="top-nav" id="topNav">
+    <div class="nav-inner">
+      <a href="#top" class="brand-mark">
+        <img src="assets/icon.svg" alt="" class="brand-icon" />
+        <span class="brand-text" id="navBrandName">nflorist_</span>
+      </a>
+      <nav class="nav-socials" aria-label="社交媒体">
+        <a id="navIgLink" class="social-pill" href="https://www.instagram.com/nflorist_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          <span>Instagram</span>
+        </a>
+        <a id="navThreadsLink" class="social-pill" href="https://www.threads.com/@nflorist_?hl=en" target="_blank" rel="noopener noreferrer" aria-label="Threads">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 0-2.5 5.36"/><path d="M16 11.5c0-2.4-1.5-4-4-4s-4 1.6-4 4 1.6 4 4 4c1.6 0 2.9-.7 3.5-1.8"/><path d="M16 11.5v1.3c0 1.4.8 2.2 1.8 2.2 1.3 0 2.2-1.1 2.2-3"/></svg>
+          <span>Threads</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Ghibli Illustrated Hero -->
+  <section class="hero" id="top">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+
+    <div class="hero-card">
+      <div class="hero-eyebrow">✿ Handmade Floral Studio</div>
+      <h1 class="hero-title" id="heroTitle">nflorist_</h1>
+      <p class="hero-subtitle" id="heroSubtitle">把晴朗与花香，包进每一束温柔的日常里</p>
+      <div class="hero-actions">
+        <a href="#catalog" class="btn btn-primary">浏览花束与价目 ↓</a>
+        <a id="heroIgLink" href="https://www.instagram.com/nflorist_/" target="_blank" rel="noopener noreferrer" class="btn btn-soft">
+          Instagram 私信定制
+        </a>
+      </div>
+      <div class="hero-meta-note" id="heroLocationNote">
+        <span>🌿</span>
+        <span>手工新鲜花束 · 建议提前 1–2 天预约</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div class="announcement-bar" id="announcementBar">
+      <span class="sparkle">✦</span>
+      <span id="announcementText">每一束花皆为手工现包 · 支持按预算与色系定制，点击任意花束即可跳转 Instagram 私信咨询预订</span>
+    </div>
+
+    <div class="local-preview-banner" id="localPreviewBanner" style="display:none;">
+      <span>🌿 当前正在展示你在本机【店主后台】保存的本地预览数据（仅本浏览器可见）。</span>
+      <div style="display:flex;gap:8px;">
+        <a href="admin.html" style="text-decoration:underline;font-weight:600;">返回后台</a>
+        <button type="button" id="resetLocalPreviewBtn">恢复默认展示</button>
+      </div>
+    </div>
+
+    <section class="catalog-section" id="catalog">
+      <div class="section-header">
+        <div class="section-kicker">Floral Gallery</div>
+        <h2 class="section-title">花束价目与作品一览</h2>
+      </div>
+
+      <div class="controls-bar">
+        <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="花束分类"></div>
+
+        <div class="filter-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="searchInput" placeholder="搜索花束名称或花材（如：玫瑰、向日葵）..." aria-label="搜索花束" />
+          </div>
+          <div class="sort-wrap">
+            <span class="result-count" id="resultCount"></span>
+            <select id="sortSelect" class="sort-select" aria-label="排序方式">
+              <option value="default">推荐排序</option>
+              <option value="price-asc">价格：从低到高</option>
+              <option value="price-desc">价格：从高到低</option>
+              <option value="newest">最新上架</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="bouquet-grid" id="bouquetGrid"></div>
+    </section>
+  </main>
+
+  <!-- Ghibli Meadow Footer -->
+  <footer class="ghibli-footer">
+    <div class="ghibli-footer-bg" aria-hidden="true"></div>
+    <div class="ghibli-footer-fade" aria-hidden="true"></div>
+
+    <div class="footer-card">
+      <h3 class="footer-brand" id="footerBrand">nflorist_</h3>
+      <p class="footer-note" id="footerNote">喜欢哪一束花，或想按预算与色系特别定制？欢迎随时在 Instagram 或 Threads 找我们聊天。</p>
+      <div class="footer-socials">
+        <a id="footerIgLink" class="btn btn-primary" href="https://www.instagram.com/nflorist_/" target="_blank" rel="noopener noreferrer">
+          Instagram @nflorist_
+        </a>
+        <a id="footerThreadsLink" class="btn btn-soft" href="https://www.threads.com/@nflorist_?hl=en" target="_blank" rel="noopener noreferrer">
+          Threads @nflorist_
+        </a>
+        <a id="footerWaLink" class="btn btn-sage" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">
+          WhatsApp 咨询
+        </a>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="yearSpan"></span> <span id="footerCopyName">nflorist_</span></span>
+        <span>·</span>
+        <a href="admin.html" class="admin-entry-link">✿ 店主管理入口</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bouquet Detail Modal -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="关闭详情">×</button>
+
+      <div class="modal-gallery">
+        <div class="modal-main-img-wrap">
+          <img id="modalMainImg" src="" alt="" />
+        </div>
+        <div class="modal-thumbs" id="modalThumbs" style="display:none;"></div>
+      </div>
+
+      <div class="modal-info">
+        <div class="modal-tags" id="modalTags"></div>
+        <h3 class="modal-title" id="modalTitle"></h3>
+
+        <div class="modal-price-box">
+          <span class="modal-price" id="modalPrice"></span>
+          <span class="price-original" id="modalOrigPrice" style="display:none;"></span>
+          <span class="modal-price-note" id="modalPriceNote"></span>
+        </div>
+
+        <div id="modalFlowersWrap" style="display:none;">
+          <div class="modal-block-label">主要花材</div>
+          <p class="modal-desc" id="modalFlowers"></p>
+        </div>
+
+        <div id="modalDescWrap" style="display:none;">
+          <div class="modal-block-label">花束介绍</div>
+          <p class="modal-desc" id="modalDesc"></p>
+        </div>
+
+        <div class="modal-order-box">
+          <div class="modal-order-btns">
+            <button type="button" class="btn btn-primary" id="modalOrderIgBtn">
+              复制款式并前往 Instagram 咨询
+            </button>
+            <a class="btn btn-sage" id="modalOrderWaBtn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">
+              WhatsApp 一键咨询这款
+            </a>
+            <a class="btn btn-soft" id="modalOrderThreadsBtn" href="https://www.threads.com/@nflorist_?hl=en" target="_blank" rel="noopener noreferrer">
+              前往 Threads 看看
+            </a>
+          </div>
+          <div class="modal-order-hint">点击上方按钮会自动复制花束名称与价格，私信直接粘贴即可 ✿</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/guest.js"></script>
+</body>
+</html>

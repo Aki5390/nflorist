@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>nflorist_ · 店主手机管理后台</title>
+  <meta name="theme-color" content="#FBF6EE" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="nflorist_后台" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="admin-body">
+  <!-- Sticky Top Header -->
+  <header class="admin-header">
+    <div class="admin-header-inner">
+      <div class="admin-title-group">
+        <img src="assets/icon.svg" alt="" />
+        <div>
+          <h1>nflorist_ 店主后台</h1>
+          <small>手机拍照上传 · 随时改价上架</small>
+        </div>
+      </div>
+      <div class="admin-header-actions">
+        <a href="index.html" class="btn btn-soft btn-sm">查看顾客页 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-container">
+    <!-- Sync Mode Banner -->
+    <div class="sync-status-card local" id="syncStatusCard">
+      <div>
+        <div class="sync-info-title" id="syncTitle">
+          <span class="sync-dot amber"></span>本地预览模式（尚未连接 GitHub 云端）
+        </div>
+        <div class="sync-info-sub" id="syncSub">
+          现在就可以测试上传照片与改价；前往「云端同步」绑定 GitHub 后，手机上传即可自动更新到公开网站！
+        </div>
+      </div>
+      <button type="button" class="btn btn-soft btn-sm" id="quickGoSyncBtn">去绑定云端</button>
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <div class="admin-tabs" role="tablist">
+      <button type="button" class="admin-tab active" data-tab="bouquets">💐 花束管理</button>
+      <button type="button" class="admin-tab" data-tab="shop">🏡 店铺设置</button>
+      <button type="button" class="admin-tab" data-tab="sync">☁️ 云端同步</button>
+    </div>
+
+    <!-- TAB 1: Bouquet Management -->
+    <section class="tab-panel active" id="tab-bouquets">
+      <div class="admin-list-toolbar">
+        <span style="font-size:0.88rem;color:var(--ink-secondary);font-weight:600;" id="adminCountLabel">加载中...</span>
+        <button type="button" class="btn btn-primary btn-sm" id="topAddBtn">＋ 上传新花束</button>
+      </div>
+      <div class="admin-bouquet-list" id="adminBouquetList"></div>
+    </section>
+
+    <!-- TAB 2: Shop Settings -->
+    <section class="tab-panel" id="tab-shop">
+      <form class="panel-card" id="shopSettingsForm">
+        <h2>店铺基本信息</h2>
+        <p class="hint">修改后点击保存，顾客打开网页即可看到最新店名、公告、货币与联系方式。</p>
+
+        <div class="form-grid two-col">
+          <div class="field">
+            <label for="shopName">店铺名称</label>
+            <input type="text" id="shopName" required placeholder="nflorist_" />
+          </div>
+          <div class="field">
+            <label for="shopCurrency">价格货币符号</label>
+            <select id="shopCurrency">
+              <option value="RM">RM (马来西亚林吉特)</option>
+              <option value="S$">S$ (新加坡元)</option>
+              <option value="HK$">HK$ (港币)</option>
+              <option value="NT$">NT$ (新台币)</option>
+              <option value="¥">¥ (人民币 / 日元)</option>
+              <option value="$">$ (美元)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top:14px;">
+          <div class="field">
+            <label for="shopSubtitle">首页主标语</label>
+            <input type="text" id="shopSubtitle" placeholder="把晴朗与花香，包进每一束温柔的日常里" />
+          </div>
+          <div class="field">
+            <label for="shopAnnouncement">顶部公告栏（留空则隐藏）</label>
+            <input type="text" id="shopAnnouncement" placeholder="每一束花皆为手工现包 · 支持按预算与色系定制" />
+          </div>
+          <div class="field">
+            <label for="shopLocationNote">预约 / 配送小提示</label>
+            <input type="text" id="shopLocationNote" placeholder="手工新鲜花束 · 建议提前 1–2 天预约" />
+          </div>
+        </div>
+
+        <div class="form-grid two-col" style="margin-top:14px;">
+          <div class="field">
+            <label for="shopIgUrl">Instagram 主页链接</label>
+            <input type="url" id="shopIgUrl" placeholder="https://www.instagram.com/nflorist_/" />
+          </div>
+          <div class="field">
+            <label for="shopThreadsUrl">Threads 主页链接</label>
+            <input type="url" id="shopThreadsUrl" placeholder="https://www.threads.com/@nflorist_?hl=en" />
+          </div>
+        </div>
+
+        <div class="form-grid two-col" style="margin-top:14px;">
+          <div class="field">
+            <label for="shopWhatsapp">WhatsApp 号码（可选，带区号如 60123456789）</label>
+            <input type="tel" id="shopWhatsapp" placeholder="留空则仅显示 IG & Threads" />
+          </div>
+          <div class="field">
+            <label for="shopCategories">花束分类（用逗号分隔）</label>
+            <input type="text" id="shopCategories" placeholder="浪漫韩系, 向阳田园, 经典玫瑰, 氛围感定制" />
+          </div>
+        </div>
+
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">保存店铺设置</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 3: GitHub Cloud Sync -->
+    <section class="tab-panel" id="tab-sync">
+      <div class="panel-card">
+        <h2>免费云端同步（GitHub Pages）</h2>
+        <p class="hint">
+          只需配置一次！绑定你的免费 GitHub 仓库与专属 Token 后，姐姐在手机上上传花束照片与价格，就会自动发布到全世界顾客都能看到的公开网站，完全免费、无需服务器。
+        </p>
+
+        <form id="ghConfigForm">
+          <div class="form-grid two-col">
+            <div class="field">
+              <label for="ghOwner">GitHub 用户名 (Owner)</label>
+              <input type="text" id="ghOwner" required placeholder="例如：stevewong" />
+            </div>
+            <div class="field">
+              <label for="ghRepo">仓库名称 (Repo)</label>
+              <input type="text" id="ghRepo" required placeholder="例如：nflorist" />
+            </div>
+          </div>
+
+          <div class="form-grid two-col" style="margin-top:14px;">
+            <div class="field">
+              <label for="ghBranch">分支名称 (Branch)</label>
+              <input type="text" id="ghBranch" value="main" placeholder="main" />
+            </div>
+            <div class="field">
+              <label for="ghBasePath">子目录路径（网站在根目录则留空）</label>
+              <input type="text" id="ghBasePath" placeholder="通常留空即可" />
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:14px;">
+            <label for="ghToken">GitHub Fine-Grained Token（仅保存在本机浏览器，不会上传）</label>
+            <input type="password" id="ghToken" required placeholder="github_pat_..." autocomplete="off" />
+            <span class="field-help">在 GitHub → Settings → Developer settings → Fine-grained tokens 中创建，仅勾选该仓库的 Contents: Read and write 权限即可。</span>
+          </div>
+
+          <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="submit" class="btn btn-primary">测试连接并启用云端同步</button>
+            <button type="button" class="btn btn-soft" id="pullRemoteBtn">从云端拉取最新数据</button>
+            <button type="button" class="btn btn-danger" id="disconnectGhBtn" style="display:none;">断开云端</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel-card" id="magicLinkCard" style="display:none;">
+        <h2>📱 一键配置姐姐的手机</h2>
+        <p class="hint">
+          在电脑配置好后，点击下方按钮生成一条专属配置链接，通过 WhatsApp / 微信私发给姐姐。她在手机浏览器打开即可自动完成绑定，不用手动输入任何参数！（链接包含权限密钥，请勿发给外人）
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button type="button" class="btn btn-sage" id="genMagicLinkBtn">生成并复制手机专属链接</button>
+        </div>
+        <div class="magic-link-box" id="magicLinkBox" style="display:none;"></div>
+      </div>
+
+      <div class="panel-card">
+        <h2>数据备份与恢复</h2>
+        <p class="hint">随时可以导出花束清单备份，或重置本机预览数据。</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <button type="button" class="btn btn-soft btn-sm" id="exportJsonBtn">导出 JSON 备份</button>
+          <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+            导入 JSON 备份
+            <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </label>
+          <button type="button" class="btn btn-danger btn-sm" id="clearLocalBtn">清除本机预览缓存</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Mobile Add Button -->
+  <button type="button" class="fab-add" id="fabAddBtn">＋ 上传花束</button>
+
+  <!-- Add / Edit Bouquet Modal -->
+  <div class="modal-backdrop" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <form class="editor-sheet" id="bouquetForm">
+      <div class="editor-header">
+        <h2 id="editorTitle">上传新花束</h2>
+        <button type="button" class="modal-close" id="editorCloseBtn" style="position:static;" aria-label="关闭">×</button>
+      </div>
+
+      <input type="hidden" id="bqId" />
+
+      <!-- Photo Upload Section -->
+      <div class="field" style="margin-bottom:14px;">
+        <label>花束照片（支持多张，第一张为封面）*</label>
+        <label class="photo-uploader" for="bqPhotoInput">
+          <div class="upload-icon">📸</div>
+          <div class="upload-title">点此拍照 / 从手机相册选图</div>
+          <div class="upload-sub">自动高清压缩，省流量加载快，可一次选多张</div>
+          <input type="file" id="bqPhotoInput" accept="image/*" multiple hidden />
+        </label>
+        <div class="photo-preview-grid" id="photoPreviewGrid"></div>
+      </div>
+
+      <div class="form-grid two-col">
+        <div class="field">
+          <label for="bqName">花束名称 *</label>
+          <input type="text" id="bqName" required placeholder="例如：晨曦蜜桃玫瑰" />
+        </div>
+        <div class="field">
+          <label for="bqPrice">售价 (<span id="editorCurrencyLabel">RM</span>) *</label>
+          <input type="number" id="bqPrice" required min="0" step="0.01" inputmode="decimal" placeholder="例如：128" />
+        </div>
+      </div>
+
+      <div class="form-grid two-col" style="margin-top:12px;">
+        <div class="field">
+          <label for="bqOrigPrice">原价（可选，填写会显示划线价）</label>
+          <input type="number" id="bqOrigPrice" min="0" step="0.01" inputmode="decimal" placeholder="留空不显示" />
+        </div>
+        <div class="field">
+          <label for="bqPriceNote">尺寸 / 规格备注（可选）</label>
+          <input type="text" id="bqPriceNote" placeholder="例如：M号 · 约 38cm" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <label for="bqCategory">分类</label>
+        <input type="text" id="bqCategory" placeholder="点选下方标签或直接输入" />
+        <div class="quick-chips" id="categoryQuickChips"></div>
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <label for="bqBadge">角标标签（可选）</label>
+        <input type="text" id="bqBadge" placeholder="例如：热卖、新品、季节限定" />
+        <div class="quick-chips" id="badgeQuickChips">
+          <button type="button" class="quick-chip" data-val="">无</button>
+          <button type="button" class="quick-chip" data-val="热卖推荐">热卖推荐</button>
+          <button type="button" class="quick-chip" data-val="新品上架">新品上架</button>
+          <button type="button" class="quick-chip" data-val="季节限定">季节限定</button>
+          <button type="button" class="quick-chip" data-val="毕业人气">毕业人气</button>
+          <button type="button" class="quick-chip" data-val="今日现货">今日现货</button>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <label for="bqFlowers">主要花材（可选）</label>
+        <input type="text" id="bqFlowers" placeholder="例如：浅粉玫瑰、洋甘菊、尤加利叶" />
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <label for="bqDesc">花束简介（可选）</label>
+        <textarea id="bqDesc" placeholder="写一句温柔的描述，或适用场合（生日、纪念日、毕业等）..."></textarea>
+      </div>
+
+      <div class="switch-row" style="margin-top:14px;">
+        <div>
+          <div style="font-weight:700;font-size:0.9rem;">标记为「已售罄」</div>
+          <div style="font-size:0.76rem;color:var(--ink-muted);">开启后顾客仍可看到样子并咨询同款定制</div>
+        </div>
+        <input type="checkbox" id="bqSoldOut" />
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:10px;">
+        <button type="submit" class="btn btn-primary" style="flex:1;" id="saveBouquetBtn">保存并发布</button>
+        <button type="button" class="btn btn-soft" id="cancelEditorBtn">取消</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Busy Overlay -->
+  <div class="busy-overlay" id="busyOverlay">
+    <div class="busy-box">
+      <div class="spinner"></div>
+      <div id="busyMessage" style="font-weight:700;font-size:0.95rem;">正在处理中...</div>
+      <div style="font-size:0.78rem;color:var(--ink-muted);margin-top:4px;">请稍候，不要关闭页面</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
