@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-27T15:25:00.000Z",
+  "updatedAt": "2026-12-01T06:07:50.873Z",
   "shop": {
     "name": "nflorist_",
     "subtitle": "把晴朗与花香，包进每一束温柔的日常里",
@@ -15,7 +15,8 @@
       "向阳田园",
       "经典玫瑰",
       "氛围感定制",
-      "毕业 / 庆典"
+      "毕业 / 庆典",
+      "开业花礼"
     ],
     "i18n": {
       "en": {
@@ -27,7 +28,8 @@
           "向阳田园": "Sunny Meadow",
           "经典玫瑰": "Classic Roses",
           "氛围感定制": "Bespoke Aesthetic",
-          "毕业 / 庆典": "Graduation & Events"
+          "毕业 / 庆典": "Graduation & Events",
+          "开业花礼": "opening ceremony"
         }
       },
       "ms": {
@@ -39,12 +41,52 @@
           "向阳田园": "Taman Matahari",
           "经典玫瑰": "Ros Klasik",
           "氛围感定制": "Tempahan Khas",
-          "毕业 / 庆典": "Konvokesyen & Majlis"
+          "毕业 / 庆典": "Konvokesyen & Majlis",
+          "开业花礼": "majlis perasmian"
         }
       }
     }
   },
   "bouquets": [
+    {
+      "id": "bq-mx4ap122-8hae",
+      "name": "招财猫花礼",
+      "price": 180,
+      "originalPrice": null,
+      "priceNote": "8寸花盒",
+      "category": "开业花礼",
+      "badge": "热卖推荐",
+      "soldOut": false,
+      "featured": false,
+      "flowers": "香皂花",
+      "description": "适合送开业礼品、乔迁之喜、工作室开业",
+      "images": [
+        "images/uploads/bq-mx4ap122-8hae-1796105255834-lety.jpg",
+        "images/uploads/bq-mx4ap122-8hae-1796105259546-6qxw.jpg",
+        "images/uploads/bq-mx4ap122-8hae-1796105262728-54bt.jpg",
+        "images/uploads/bq-mx4ap122-8hae-1796105264845-k52v.jpg",
+        "images/uploads/bq-mx4ap122-8hae-1796105267957-c3we.jpg"
+      ],
+      "createdAt": "2026-12-01T06:07:50.869Z",
+      "i18n": {
+        "en": {
+          "name": "Lucky Cat Flower Gift",
+          "priceNote": "8 inch flower box",
+          "category": "opening ceremony",
+          "badge": "Best Seller",
+          "flowers": "soap flower",
+          "description": "Suitable for opening gifts, housewarming celebrations, and studio openings"
+        },
+        "ms": {
+          "name": "Hadiah Bunga Kucing Bertuah",
+          "priceNote": "kotak bunga 8 inci",
+          "category": "majlis perasmian",
+          "badge": "Terlaris",
+          "flowers": "bunga sabun",
+          "description": "Sesuai untuk membuka hadiah, sambutan pindah rumah, dan pembukaan studio"
+        }
+      }
+    },
     {
       "id": "bq-sample-1",
       "name": "云端粉荔枝韩系花束",
